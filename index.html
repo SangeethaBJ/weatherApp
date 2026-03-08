@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Weather App</title>
+
+<style>
+
+body{
+font-family:Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:15px;
+width:350px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+input{
+padding:10px;
+width:65%;
+border-radius:8px;
+border:1px solid gray;
+}
+
+button{
+padding:10px 15px;
+border:none;
+background:#0077ff;
+color:white;
+border-radius:8px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#005ad6;
+}
+
+.weather-icon{
+width:100px;
+}
+
+.temp{
+font-size:40px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🌦 Weather App</h2>
+
+<input type="text" id="city" placeholder="Enter city">
+<button onclick="searchWeather()">Search</button>
+
+<br>
+
+<button onclick="currentWeather()">📍 Current Location Weather</button>
+
+<div id="weather"></div>
+
+</div>
+
+<script>
+
+const apiKey = "9fe9a3e7b713cddd4612dcf470733e22";
+
+/* CITY SEARCH WEATHER */
+
+function searchWeather(){
+
+let city=document.getElementById("city").value;
+
+document.getElementById("weather").innerHTML="⏳ Fetching weather...";
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+.then(res=>res.json())
+.then(data=>displayWeather(data));
+
+}
+
+/* CURRENT LOCATION WEATHER */
+
+function currentWeather(){
+
+document.getElementById("weather").innerHTML="⏳ Fetching location weather...";
+
+navigator.geolocation.getCurrentPosition(position=>{
+
+let lat=position.coords.latitude;
+let lon=position.coords.longitude;
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+.then(res=>res.json())
+.then(data=>displayWeather(data));
+
+});
+
+}
+
+/* DISPLAY WEATHER */
+
+function displayWeather(data){
+
+if(data.cod=="404"){
+document.getElementById("weather").innerHTML="❌ City not found";
+return;
+}
+
+let icon=data.weather[0].icon;
+
+let html=`
+<h3>${data.name}</h3>
+
+<img class="weather-icon" src="https://openweathermap.org/img/wn/${icon}@2x.png">
+
+<div class="temp">${data.main.temp} °C</div>
+
+<p>${data.weather[0].description}</p>
+
+<p>Humidity: ${data.main.humidity}%</p>
+
+<p>Wind Speed: ${data.wind.speed} m/s</p>
+`;
+
+document.getElementById("weather").innerHTML=html;
+
+}
+
+</script>
+
+</body>
+</html>
